@@ -1,6 +1,6 @@
 ---
 name: microfrontends
-description: Analyze and reason about microfrontend architectures. Use when the user types /microfrontends or mentions microfrontend(s), shell, host, remote, module federation, or native federation. Detects federation type, host/remote topology, vertical vs horizontal split, per-app technology, communication patterns, and route ownership — asking clarifying questions instead of guessing.
+description: Analyze and reason about microfrontend architectures. Use when the user types /microfrontends or mentions microfrontend(s), shell, host, remote, module federation, native federation, single-spa, or Next.js multi-zones. Detects federation type, host/remote topology, vertical vs horizontal split, per-app technology, communication patterns, and route ownership — asking clarifying questions instead of guessing.
 license: MIT
 ---
 
@@ -17,14 +17,33 @@ You are analyzing a codebase to understand and evaluate its microfrontend archit
 
 Inspect the project for federation evidence:
 
-- `federation.config.js` (or `.ts` / `.mjs`)
-  - content mentions `native-federation` or `@angular-architects/native-federation` or `@softarc/native-federation-node` → **Native Federation**
-- `webpack.config.js` / `module-federation.config.*`
-  - content mentions `ModuleFederationPlugin` or `module-federation` or `@angular-architects/module-federation` → **Webpack Module Federation**
-- `vite.config.*` with `@originjs/vite-plugin-federation` or `@module-federation/vite` → Module Federation via Vite
-- `rspack.config.*` with Module Federation plugin → Module Federation via Rspack
+**Native Federation** (esbuild-based, import maps under the hood):
+
+- `federation.config.js` (or `.ts` / `.mjs`) whose content mentions `native-federation`, `@angular-architects/native-federation`, `@angular-architects/native-federation-v4`, `@softarc/native-federation` or `@softarc/native-federation-node`
+- version line: **v4** is a rewrite. Angular 22+ uses `@angular-architects/native-federation` (22.x); Angular 20–21 use the bridge package `@angular-architects/native-federation-v4`; framework-agnostic setups use `@softarc/native-federation` 4.x. Versions below that (Angular 19 and older on the main package) are **v3 or older** — report which line is in use
+- `@softarc/native-federation-orchestrator` → v4 **orchestrator**: a runtime layer that fetches every remote's `remoteEntry.json`, resolves shared-dependency versions across remotes, and writes the import map. Its `strict` options decide how version conflicts are handled — read them
+- build output or served files `remoteEntry.json` (per remote metadata) and `importmap.json` (static import map of shared externals) → Native Federation artifacts
 - `federation.manifest.json` → Native Federation manifest (top-level keys are remote names)
 - `initFederation('<url or path to manifest.json>')` in the bootstrap file → Native Federation host with a **runtime-fetched manifest**: the remote list comes from an endpoint at startup (often cached on `window`), not from static config. In that case the config files alone will not show all remotes — check the manifest endpoint or ask the user for the deployed manifest content.
+
+**Module Federation** (2.0 is stable since early 2026; the runtime is decoupled from the bundler):
+
+- `webpack.config.js` / `module-federation.config.*` mentioning `ModuleFederationPlugin`, `module-federation` or `@angular-architects/module-federation` → Webpack Module Federation
+- `@module-federation/enhanced` → **Module Federation 2.0** (webpack/Rspack plugin plus runtime). Plain `webpack.container.ModuleFederationPlugin` without it → MF 1.x
+- `rspack.config.*` / `rsbuild.config.*` with the Rspack MF plugin or `@module-federation/rsbuild-plugin` → Module Federation via Rspack/Rsbuild
+- `vite.config.*` with `@module-federation/vite` → Module Federation via Vite. `@originjs/vite-plugin-federation` is the older community plugin — flag it as legacy
+- Modern.js (`@modern-js/*` with `@module-federation/modern-js`) → Module Federation via Modern.js, the framework the MF core team now recommends for federation with SSR
+- `mf-manifest.json` / `mf-stats.json`, or remote strings shaped `name@https://…/mf-manifest.json` → MF 2.0 manifest protocol (enables type hints, preloading, DevTools)
+- runtime API calls — `createInstance(...)`, `init(...)`, `loadRemote('<remote>/<module>')`, `registerRemotes(...)` from `@module-federation/enhanced/runtime` or `@module-federation/runtime` → remotes registered **at runtime**; static config will not list them all. Also look for runtime plugins (`runtimePlugins` option) — they can rewrite remote URLs, retry loads or swap shared versions
+- `@module-federation/nextjs-mf` → Module Federation for Next.js. It is in **maintenance mode, slated for retirement at the end of 2026**, and never supported the App Router — always report it as a migration risk
+
+**Route-level composition without federation:**
+
+- `microfrontends.json` and `withMicrofrontends(...)` from `@vercel/microfrontends` in `next.config.*` → **Vercel Microfrontends / Next.js multi-zones**: each app owns path prefixes and deploys separately; requests are routed per path. The app that owns `/` (the default application in `microfrontends.json`) is the host-equivalent
+- `single-spa` with `registerApplication(...)` / `start()` in a root config, often with SystemJS or an import map → **single-spa**. The root config is the host; registered applications are the remotes
+- a hand-written `<script type="importmap">` (or `importmap-shim`) mapping app bundles by URL, without any of the tooling above → **import-map composition** (custom)
+
+iframes alone do not count as a microfrontend architecture — they embed whole pages rather than compose one application. If iframes are the only composition you find, treat the answer to the question below as no unless the user says otherwise.
 
 If none of these exist, ask:
 
@@ -39,6 +58,9 @@ Detection rules on federation configs:
 - declares `remotes: { ... }`, or fetches a remotes manifest at runtime → **HOST**
 - declares `exposes: { ... }` → **REMOTE**
 - declares both → bidirectional (host that also exposes) — uncommon, confirm intent with the user
+- calls the MF runtime (`createInstance` / `init` / `registerRemotes`) with a remotes list → **HOST**
+- multi-zones: the default application in `microfrontends.json` → **HOST**; every other application listed there → **REMOTE**
+- single-spa: the root config calling `registerApplication` → **HOST**; apps exporting `bootstrap` / `mount` / `unmount` lifecycles → **REMOTE**
 
 Expect exactly one host. Multiple remotes are normal; multiple hosts are not — if detected, ask whether the system intentionally runs several shells (e.g. one per product line) or whether one of them is legacy/experimental.
 
@@ -107,8 +129,12 @@ For each app determine:
 
 Then report:
 
-- compatibility risks (e.g. Webpack MF and Native Federation runtimes do not interoperate without an adapter)
+- compatibility risks:
+  - Webpack MF and Native Federation runtimes do not interoperate on their own. Native Federation v4 ships an official bridge (`createGetShared` from the orchestrator's `/module-federation` entry) — if a mixed system has no such bridge, flag it
+  - `@module-federation/nextjs-mf` is at end of life and blocks the Next.js App Router — recommend Vercel Microfrontends (multi-zones) or Modern.js
+  - Native Federation v3 → v4 is a breaking rewrite; apps on different lines in one system need a migration plan
 - version mismatch warnings — different majors of the same framework across apps break shared singletons at runtime; web-component isolation removes that constraint (see Step 6)
+- Angular only: whether each app is **zoneless** (`provideZonelessChangeDetection()`, no `zone.js` in `polyfills`) — zoneless is the default since Angular 21. More than one app loading `zone.js` on the same page is a conflict (only one Zone.js can patch the browser) — see Step 6
 - integration suggestions
 
 ## Step 6 — Web Component architecture detection
@@ -126,6 +152,8 @@ If yes:
 
 - assume framework (and framework-version) isolation is **intentional** — mixed frameworks and mixed versions are acceptable in this design
 - recommend DOM-based communication only: attributes/properties in, CustomEvents out
+- check **Zone.js** in multi-version Angular systems: zoneless remotes (default since Angular 21) are the safe path; several apps each bundling `zone.js` will clash. Recommend migrating remotes to zoneless, or having exactly one app (usually the shell) own Zone.js
+- check **tag-name collisions**: the global `customElements` registry allows each tag name once, so two remotes (or two versions of one remote) defining the same tag fail. Prefixed tag names are the baseline fix. **Scoped custom element registries** (`new CustomElementRegistry()`, passed to `attachShadow({ customElementRegistry })`) are available by default in Chrome/Edge 146+ and Safari 26+; Firefox support is not settled — suggest them for shared design-system elements in different versions, with a polyfill or fallback where Firefox matters
 
 ## Step 7 — Communication analysis
 
@@ -164,7 +192,7 @@ If found, analyze that library first — it defines the system's real contracts 
 Always return exactly these sections:
 
 1. **Architecture type** — host / remote / monorepo / mixed
-2. **Federation type** — webpack / native / custom / none
+2. **Federation type** — Module Federation (1.x / 2.0, and the bundler) / Native Federation (v3 or older / v4, with or without orchestrator) / multi-zones (Vercel Microfrontends) / single-spa / custom (e.g. hand-written import maps) / none
 3. **Split classification** — vertical / horizontal / mixed, with the evidence
 4. **App technology map** — framework, version, build system, federation role per app
 5. **Route/component ownership map** — grouped per remote
@@ -187,7 +215,7 @@ Apply these principles when writing risks and suggestions:
 
 - **Independent stacks.** The value of microfrontends is that each team ships on its own release cycle with its own framework and versions. Anything that forces lockstep upgrades across apps (shared singletons with strict version pins, a common store, a shared runtime) erodes that value — call it out.
 - **Hard boundaries between apps.** Apps should not reach into each other's runtime: no shared mutable state, no cross-app service injection, no globals carrying live data. Each remote must be able to build, test, and deploy alone.
-- **Namespace everything that crosses the boundary.** Event names, CSS classes, storage keys, cookies, and custom-element tag names need an app- or team-specific prefix so ownership is obvious and collisions are impossible.
+- **Namespace everything that crosses the boundary.** Event names, CSS classes, storage keys, cookies, and custom-element tag names need an app- or team-specific prefix so ownership is obvious and collisions are impossible. Where browser support allows, scoped custom element registries remove tag collisions entirely.
 - **Standard platform APIs beat bespoke contracts.** DOM events, element properties, and URLs are stable, debuggable, and framework-neutral. A custom bridge or shared library API is acceptable only as a thin typed layer over those primitives — not as a replacement for them.
 - **Plan for a remote failing to load.** Every federated module needs an explicit failure path: an error route, a fallback UI, or a degraded page. A remote outage must never blank the whole shell.
 - **The shell stays generic.** Routing, layout, auth session, cross-cutting UI (nav, notifications) — yes. Feature/domain logic — no. Domain code in the shell recreates the monolith with extra steps.

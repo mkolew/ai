@@ -1,6 +1,6 @@
 # Skill: microfrontends
 
-Analyzes a codebase's microfrontend architecture. Triggers on `/microfrontends` or mentions of _microfrontend(s), shell, host, remote, module federation, native federation_.
+Analyzes a codebase's microfrontend architecture. Triggers on `/microfrontends` or mentions of _microfrontend(s), shell, host, remote, module federation, native federation, single-spa, Next.js multi-zones_.
 
 Terminology the skill works with: **host = shell** (the container app; a system has exactly one) and **remote = microfrontend** (independently built and deployed feature apps; a system has many).
 
@@ -26,7 +26,8 @@ npx skills@latest add mkolew/ai --skill microfrontends
 ```
 
 Or just describe the task — the skill triggers on mentions of _microfrontend,
-shell, host, remote, module federation, native federation_:
+shell, host, remote, module federation, native federation, single-spa, Next.js
+multi-zones_:
 
 ```text
 map the microfrontend architecture in this repo
@@ -43,12 +44,12 @@ pre-flight before adding a remote).
 
 The skill walks the agent through a deterministic, evidence-based workflow:
 
-1. **Confirm microfrontend context** — looks for `federation.config.js` (Native Federation), `webpack.config.js` with `ModuleFederationPlugin` (Webpack Module Federation), Vite/Rspack federation plugins, `federation.manifest.json`, or a runtime-fetched remotes manifest (`initFederation('<manifest url>')`). If nothing is found, it asks instead of assuming.
-2. **Determine topology** — `remotes:`/runtime manifest → host; `exposes:` → remote; a monorepo is analyzed as the full system graph. A system is expected to have exactly one host and multiple remotes — multiple hosts get flagged and confirmed.
+1. **Confirm microfrontend context** — detects Native Federation (v3 or v4, including the v4 orchestrator, `remoteEntry.json`/`importmap.json` and runtime-fetched manifests via `initFederation('<manifest url>')`), Module Federation 1.x and 2.0 (`@module-federation/enhanced`, `mf-manifest.json`, the runtime API, Webpack/Rspack/Rsbuild/Vite/Modern.js plugins, and the end-of-life `nextjs-mf`), Vercel Microfrontends / Next.js multi-zones (`microfrontends.json`), single-spa, and hand-written import maps. iframes alone do not count. If nothing is found, it asks instead of assuming.
+2. **Determine topology** — `remotes:`/runtime manifest/MF runtime registration → host; `exposes:` → remote; the default app in `microfrontends.json` or the single-spa root config → host; a monorepo is analyzed as the full system graph. A system is expected to have exactly one host and multiple remotes — multiple hosts get flagged and confirmed.
 3. **Clarification flow** — for a host it asks how many remotes exist and where they live on disk; for a remote it asks for the host path; assumptions are always confirmed with the user. Standalone-vs-hosted dual-mode remotes are recognized.
 4. **Vertical vs horizontal split** — classifies whether each route prefix is owned by one remote (vertical — a single remote may own several prefixes, e.g. `/cart` and `/checkout` both belonging to the checkout remote), routes compose components from multiple remotes (horizontal), or both (mixed).
-5. **Technology map** — framework, build system, federation approach, and shared-dependency strategy per app, with version-mismatch and compatibility warnings.
-6. **Web Component detection** — `customElements.define`, `document.createElement` of remote elements in a host wrapper, `createCustomElement` adapters, shadow DOM, or a single generic `./web-components` exposure mean framework isolation is intentional; the skill then recommends DOM-based communication only.
+5. **Technology map** — framework, build system, federation approach, and shared-dependency strategy per app, with version-mismatch and compatibility warnings (MF ↔ Native Federation bridge, Native Federation v3 → v4, zoneless vs Zone.js in Angular apps).
+6. **Web Component detection** — `customElements.define`, `document.createElement` of remote elements in a host wrapper, `createCustomElement` adapters, shadow DOM, or a single generic `./web-components` exposure mean framework isolation is intentional; the skill then recommends DOM-based communication only, checks for clashing Zone.js copies across Angular versions, and checks custom-element tag collisions (prefixes, or scoped custom element registries where browsers support them).
 7. **Communication analysis** — classifies CustomEvents (including event-bus service pairs built on them and router-sync events), shared stores (Redux, NgRx, Zustand, …), event buses, `postMessage`, and window globals. Native browser events are always the primary recommendation.
 8. **Shared enabling library detection** — looks for a package named on the `*/microfrontends` pattern (`*` is usually the company scope, e.g. `@company/microfrontends`) and for internal packages with host/remote/shared entry points that own the integration contracts; when found, that library is analyzed first.
 9. **Route ownership mapping** — every route prefix mapped to its owning remote, grouped per remote, with the evidence file cited; declared-but-unreferenced remotes are flagged.
