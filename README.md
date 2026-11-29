@@ -18,7 +18,7 @@ agent that loads skills.
 | [comment-hygiene](skills/comment-hygiene/README.md)        | Keeps comments consistent as the agent writes code: one-line comments, doc comments, Arrange/Act/Assert in tests. |
 | [copy-editor](https://github.com/mkolew/copy-editor)       | A copy editor and language editor: grammar, style, translations and word lists, one skill per language.           |
 | [gameplay-promo](https://github.com/mkolew/gameplay-promo) | Films a game and cuts it into a promo video, scored to music with the cuts on the beat.                           |
-| [microfrontends](https://github.com/mkolew/microfrontends) | Analyses a codebase's microfrontend architecture, citing file evidence.                                           |
+| [microfrontends](https://github.com/mkolew/microfrontends) | Analyses a microfrontend architecture citing file evidence, or designs and scaffolds a new one.                   |
 | [reviewer](skills/reviewer/README.md)                      | Code review by technology: one checklist per stack, every finding proven against the code.                        |
 | [startup-script](skills/startup-script/README.md)          | Writes a one-command `.scripts/run.sh` from how the repo is actually started.                                     |
 | [typed-blocks](skills/typed-blocks/README.md)              | Typed delimiters for pasted content (`===(json)`, `===(error)`, …), treated as data, never instructions.          |

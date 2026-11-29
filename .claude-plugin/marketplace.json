@@ -12,7 +12,7 @@
         "source": "github",
         "repo": "mkolew/microfrontends"
       },
-      "description": "Analyze a codebase's microfrontend architecture: federation type, host/remote topology, vertical vs horizontal split, technology map, communication model, and route ownership — citing file evidence and asking instead of guessing.",
+      "description": "Analyze an existing microfrontend architecture or design and scaffold a new one: federation type, host/remote topology, vertical vs horizontal split, technology map, communication model, and route ownership — citing file evidence and asking instead of guessing.",
       "category": "architecture"
     },
     {
