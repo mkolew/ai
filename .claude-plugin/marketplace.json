@@ -59,12 +59,6 @@
       },
       "description": "A copy editor and language editor, with one checklist skill per language: grammar, spelling and style, translation and word-list review for meaning, nuance and false friends, style sheets for books. Accepts everyday speech and slang; always asks about offensive words.",
       "category": "writing"
-    },
-    {
-      "name": "marketplace-authoring",
-      "source": "./skills/marketplace-authoring",
-      "description": "Maintain this marketplace, including plugins that live in their own repos as git submodules: initialise them, edit off a detached HEAD, push inside the submodule before bumping the pointer, and add new plugins with their marketplace entry and README row.",
-      "category": "development"
     }
   ]
 }

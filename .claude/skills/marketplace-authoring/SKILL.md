@@ -6,7 +6,7 @@ license: MIT
 
 # Marketplace authoring
 
-This repo (`mkolew/ai`) is a Claude Code plugin marketplace. Plugins come in two kinds:
+This repo (`mkolew/ai`) is a Claude Code plugin marketplace. This skill is a project skill for working in it (`.claude/skills/`), not one of its plugins. Plugins come in two kinds:
 
 - **In-repo** plugins live in `skills/<name>/` (`source: "./skills/<name>"` in `.claude-plugin/marketplace.json`).
 - **External** plugins live in their own repository. They are checked out at `skills/<name>/` as a **git submodule**, so the folder links across on GitHub, and their marketplace entry has `source: { "source": "github", "repo": "mkolew/<name>" }`. `.gitmodules` says which folders are submodules.

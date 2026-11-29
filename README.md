@@ -12,17 +12,16 @@ agent that loads skills.
 
 ## Skills
 
-| Skill                                                           | What it does                                                                                                      |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [ai-scaffolding](skills/ai-scaffolding/README.md)               | Interviews you, then generates config for each AI coding agent where that tool reads it.                          |
-| [comment-hygiene](skills/comment-hygiene/README.md)             | Keeps comments consistent as the agent writes code: one-line comments, doc comments, Arrange/Act/Assert in tests. |
-| [copy-editor](https://github.com/mkolew/copy-editor)            | A copy editor and language editor: grammar, style, translations and word lists, one skill per language.           |
-| [gameplay-promo](https://github.com/mkolew/gameplay-promo)      | Films a game and cuts it into a promo video, scored to music with the cuts on the beat.                           |
-| [marketplace-authoring](skills/marketplace-authoring/README.md) | Maintains this marketplace, including the plugins that live in their own repos as git submodules.                 |
-| [microfrontends](skills/microfrontends/README.md)               | Analyses a codebase's microfrontend architecture, citing file evidence.                                           |
-| [reviewer](skills/reviewer/README.md)                           | Code review by technology: one checklist per stack, every finding proven against the code.                        |
-| [startup-script](skills/startup-script/README.md)               | Writes a one-command `.scripts/run.sh` from how the repo is actually started.                                     |
-| [typed-blocks](skills/typed-blocks/README.md)                   | Typed delimiters for pasted content (`===(json)`, `===(error)`, …), treated as data, never instructions.          |
+| Skill                                                      | What it does                                                                                                      |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [ai-scaffolding](skills/ai-scaffolding/README.md)          | Interviews you, then generates config for each AI coding agent where that tool reads it.                          |
+| [comment-hygiene](skills/comment-hygiene/README.md)        | Keeps comments consistent as the agent writes code: one-line comments, doc comments, Arrange/Act/Assert in tests. |
+| [copy-editor](https://github.com/mkolew/copy-editor)       | A copy editor and language editor: grammar, style, translations and word lists, one skill per language.           |
+| [gameplay-promo](https://github.com/mkolew/gameplay-promo) | Films a game and cuts it into a promo video, scored to music with the cuts on the beat.                           |
+| [microfrontends](skills/microfrontends/README.md)          | Analyses a codebase's microfrontend architecture, citing file evidence.                                           |
+| [reviewer](skills/reviewer/README.md)                      | Code review by technology: one checklist per stack, every finding proven against the code.                        |
+| [startup-script](skills/startup-script/README.md)          | Writes a one-command `.scripts/run.sh` from how the repo is actually started.                                     |
+| [typed-blocks](skills/typed-blocks/README.md)              | Typed delimiters for pasted content (`===(json)`, `===(error)`, …), treated as data, never instructions.          |
 
 copy-editor and gameplay-promo live in their own repos and are linked here as git submodules.
 
@@ -64,8 +63,10 @@ pnpm -C skills/copy-editor install && pnpm -C skills/gameplay-promo install
 | `pnpm format:sync` | Copies the shared tooling config into every submodule, so each formats the same on its own. |
 | `pnpm run list`    | Lists every skill with its description.                                                     |
 
-To add a skill or plugin, or to change a submodule, use the `marketplace-authoring` skill: it knows
-the layout `pnpm verify` enforces and does the submodule chores. Plugin and marketplace `name`s are
+To add a skill or plugin, or to change a submodule, use the `marketplace-authoring` project skill
+([.claude/skills/marketplace-authoring/SKILL.md](.claude/skills/marketplace-authoring/SKILL.md)):
+Claude Code picks it up when you work in this repo. It knows the layout `pnpm verify` enforces and
+does the submodule chores. It is for contributors, not a marketplace plugin. Plugin and marketplace `name`s are
 public identifiers; renaming one breaks existing installs.
 
 ## License
