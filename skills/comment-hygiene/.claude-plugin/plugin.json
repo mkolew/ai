@@ -9,13 +9,6 @@
   },
   "homepage": "https://github.com/mkolew/ai/blob/main/skills/comment-hygiene/README.md",
   "repository": "https://github.com/mkolew/ai",
-  "skills": [
-    "./"
-  ],
-  "keywords": [
-    "comments",
-    "documentation",
-    "jsdoc",
-    "code-style"
-  ]
+  "skills": ["./"],
+  "keywords": ["comments", "documentation", "jsdoc", "code-style"]
 }

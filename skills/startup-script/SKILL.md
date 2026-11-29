@@ -141,12 +141,12 @@ findings for the team, without fixing them unasked.
 Configuration lives in the environment, so you can change behaviour without touching
 tracked files:
 
-| Platform | Mechanism | Note |
-|---|---|---|
-| .NET | `ConnectionStrings__Name`, `ASPNETCORE_ENVIRONMENT` | `__` maps to config nesting; env beats appsettings |
-| Next.js / Node | `export VAR=value` before the dev command | Next and dotenv both skip keys already in `process.env`, so the export wins over `.env` |
-| Docker Compose | `-f` overlay files, `COMPOSE_PROJECT_NAME` | never edit a tracked compose file |
-| git | `.git/info/exclude` | local-only ignores; never committed |
+| Platform       | Mechanism                                           | Note                                                                                    |
+| -------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| .NET           | `ConnectionStrings__Name`, `ASPNETCORE_ENVIRONMENT` | `__` maps to config nesting; env beats appsettings                                      |
+| Next.js / Node | `export VAR=value` before the dev command           | Next and dotenv both skip keys already in `process.env`, so the export wins over `.env` |
+| Docker Compose | `-f` overlay files, `COMPOSE_PROJECT_NAME`          | never edit a tracked compose file                                                       |
+| git            | `.git/info/exclude`                                 | local-only ignores; never committed                                                     |
 
 When two tools each provision their own infrastructure for the same logical resource
 (two database containers, two data directories), prefer making them **share one copy of
@@ -158,7 +158,7 @@ required — the fix is often a single symlink and no duplication at all.
 When the app starts cleanly but pages are wrong, work down this list. Symptoms mislead;
 each step is cheap and eliminates a whole class of cause.
 
-1. **Which data source is it actually connected to?** Same database *name* in two
+1. **Which data source is it actually connected to?** Same database _name_ in two
    containers is not the same database. Compare mounts and row counts.
 2. **Does that source have publishable content?** A CMS whose start page exists only as a
    draft returns 404 for the site while admin and login return 200.

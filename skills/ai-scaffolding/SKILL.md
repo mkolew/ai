@@ -31,7 +31,7 @@ Inspect the project root first and pre-fill every answer you can:
 - Monorepo markers → layout (`pnpm-workspace.yaml`, `turbo.json`, `nx.json`,
   `apps/`, `packages/`)
 - Existing agent configs → `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.github/
-  copilot-instructions.md`, `.cursor/`, `.codex/`, `.gemini/`, `GEMINI.md`
+copilot-instructions.md`, `.cursor/`, `.codex/`, `.gemini/`, `GEMINI.md`
 - Commands → `package.json` scripts, `Makefile`, CI workflow steps
 - Formatter/linter → prettier/eslint/biome config or dependency
 
@@ -158,15 +158,15 @@ set the env vars the MCP configs reference, and one thing to try per agent
 
 ## Locations table (fallback reference)
 
-| Building block    | Claude Code                     | GitHub Copilot                        | Cursor                          | OpenAI Codex                  | Gemini CLI                  |
-| ----------------- | ------------------------------- | ------------------------------------- | ------------------------------- | ----------------------------- | --------------------------- |
-| Always-on rules   | `CLAUDE.md`                     | `.github/copilot-instructions.md`     | `.cursor/rules/*.mdc` (alwaysApply) | `AGENTS.md`               | `GEMINI.md`                 |
-| Path-scoped rules | subdirectory `CLAUDE.md`        | `.github/instructions/*.instructions.md` (applyTo) | `.cursor/rules/*.mdc` (globs) | nested `AGENTS.md`      | subdirectory `GEMINI.md`    |
-| On-demand skills  | `.claude/skills/*/SKILL.md`     | `.github/skills/*/SKILL.md`           | `.cursor/rules/` (description-only mdc) | —                     | —                           |
-| Reusable prompts  | `.claude/commands/*.md`         | `.github/prompts/*.prompt.md`         | `.cursor/commands/*.md`         | `~/.codex/prompts` (personal) | `.gemini/commands/*.toml`   |
-| Event hooks       | `.claude/settings.json` + scripts | `.github/hooks/*.json`              | `.cursor/hooks.json` + scripts  | `.codex/config.toml [[hooks.*]]` | —                        |
-| Subagents         | `.claude/agents/*.md`           | `.github/agents/*.agent.md`           | —                               | `[agents.*]` in config.toml   | —                           |
-| MCP servers       | `.mcp.json`                     | `.vscode/mcp.json`                    | `.cursor/mcp.json`              | `.codex/config.toml [mcp_servers]` | `.gemini/settings.json` |
+| Building block    | Claude Code                       | GitHub Copilot                                     | Cursor                                  | OpenAI Codex                       | Gemini CLI                |
+| ----------------- | --------------------------------- | -------------------------------------------------- | --------------------------------------- | ---------------------------------- | ------------------------- |
+| Always-on rules   | `CLAUDE.md`                       | `.github/copilot-instructions.md`                  | `.cursor/rules/*.mdc` (alwaysApply)     | `AGENTS.md`                        | `GEMINI.md`               |
+| Path-scoped rules | subdirectory `CLAUDE.md`          | `.github/instructions/*.instructions.md` (applyTo) | `.cursor/rules/*.mdc` (globs)           | nested `AGENTS.md`                 | subdirectory `GEMINI.md`  |
+| On-demand skills  | `.claude/skills/*/SKILL.md`       | `.github/skills/*/SKILL.md`                        | `.cursor/rules/` (description-only mdc) | —                                  | —                         |
+| Reusable prompts  | `.claude/commands/*.md`           | `.github/prompts/*.prompt.md`                      | `.cursor/commands/*.md`                 | `~/.codex/prompts` (personal)      | `.gemini/commands/*.toml` |
+| Event hooks       | `.claude/settings.json` + scripts | `.github/hooks/*.json`                             | `.cursor/hooks.json` + scripts          | `.codex/config.toml [[hooks.*]]`   | —                         |
+| Subagents         | `.claude/agents/*.md`             | `.github/agents/*.agent.md`                        | —                                       | `[agents.*]` in config.toml        | —                         |
+| MCP servers       | `.mcp.json`                       | `.vscode/mcp.json`                                 | `.cursor/mcp.json`                      | `.codex/config.toml [mcp_servers]` | `.gemini/settings.json`   |
 
 A dash = the tool has no project-file equivalent. Say so; do not fake one.
 

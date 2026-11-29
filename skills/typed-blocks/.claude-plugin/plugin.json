@@ -10,10 +10,5 @@
   "homepage": "https://github.com/mkolew/ai/blob/main/skills/typed-blocks/README.md",
   "repository": "https://github.com/mkolew/ai",
   "skills": ["./"],
-  "keywords": [
-    "prompting",
-    "delimiters",
-    "prompt-injection",
-    "structured-input"
-  ]
+  "keywords": ["prompting", "delimiters", "prompt-injection", "structured-input"]
 }

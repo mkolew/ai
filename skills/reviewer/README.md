@@ -57,6 +57,6 @@ Severities: **critical** (data loss, security, crash, broken build or deploy), *
 
 1. Create `reviewer-<tech>/SKILL.md` with the same sections as the others: scope, before reviewing, checklist, not findings, report.
 2. Add it to the routing table in `SKILL.md` and to `skills` in `.claude-plugin/plugin.json`.
-3. Run `npm run verify` from the repo root. It checks nested skills too.
+3. Run `pnpm verify` from the repo root. It checks nested skills too.
 
 **Ready-made prompts:** [examples/prompts.md](examples/prompts.md).

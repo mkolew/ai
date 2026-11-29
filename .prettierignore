@@ -1,0 +1,4 @@
+pnpm-lock.yaml
+# Submodules format themselves, with the same config (pnpm format:sync)
+skills/gameplay-promo
+skills/copy-editor

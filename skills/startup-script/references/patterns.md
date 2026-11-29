@@ -126,7 +126,7 @@ await_service() { # <name> <url> <timeout> <label> [hint...]
 
 **Choosing the probe URL.** Pick a path that answers whenever the app is serving,
 independent of content. A CMS root can legitimately 404 on an empty database, so probe a
-login or health path instead and check the root separately as a *content* signal.
+login or health path instead and check the root separately as a _content_ signal.
 
 ## Background processes
 
@@ -167,7 +167,7 @@ dump_log() {
 ## Cleanup
 
 `set -m` gives each background job its own process group, so the whole child tree dies
-rather than just the wrapper. Enable it *after* the interactive menus — job control prints
+rather than just the wrapper. Enable it _after_ the interactive menus — job control prints
 notices that interleave with prompts.
 
 ```bash

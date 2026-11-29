@@ -22,12 +22,5 @@
     "./reviewer-docs",
     "./reviewer-readability"
   ],
-  "keywords": [
-    "code-review",
-    "review",
-    "godot",
-    "unity",
-    "cloudflare",
-    "readability"
-  ]
+  "keywords": ["code-review", "review", "godot", "unity", "cloudflare", "readability"]
 }

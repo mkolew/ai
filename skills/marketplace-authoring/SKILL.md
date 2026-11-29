@@ -29,6 +29,7 @@ The user works only inside this repo. You handle the submodule chores so they ne
 ```bash
 git submodule update --init --recursive
 git config submodule.recurse true   # pull/checkout then keep submodules in step
+pnpm install && pnpm -C skills/copy-editor install && pnpm -C skills/gameplay-promo install   # Prettier + husky hooks in each repo
 # Submodules clone over HTTPS, which can't push without a token: push over SSH instead.
 git submodule foreach 'git remote set-url --push origin "git@github.com:mkolew/$(basename "$sm_path").git"'
 ```
@@ -41,10 +42,10 @@ Check with `git submodule status`. A leading `-` means the submodule isn't initi
 
 1. Switch the submodule to `main` and pull (rules above).
 2. Make the change inside `skills/<name>/`.
-3. Run its own checks there: `npm run verify`, and `npm test` if it has one.
+3. Run its own checks there: `pnpm validate` (format + verify), and `pnpm test` if it has one.
 4. Bump `version` in `skills/<name>/.claude-plugin/plugin.json`, and in `package.json` if present: patch for fixes, minor for new behaviour. Installed users only get the change when the version moves.
 5. Commit and push inside the submodule.
-6. In this repo: `git add skills/<name>`, commit the pointer bump, run `npm run verify`, push.
+6. In this repo: `git add skills/<name>`, commit the pointer bump, run `pnpm verify`, push.
 
 ### Pull in changes made elsewhere
 
@@ -63,17 +64,22 @@ Then commit each moved pointer as in step 6.
    - `.claude-plugin/plugin.json`: name, description, version, license, author, homepage, repository, keywords
    - `.claude-plugin/marketplace.json`: one entry with `source: "./"`, so the repo installs on its own
    - `skills/<skill>/SKILL.md`: one folder per skill; frontmatter `name` matches the folder
-   - `scripts/verify-skill.mjs` with `"verify"` in `package.json`, and `.github/workflows/ci.yml` running it
+   - `scripts/verify-skill.mjs`, and a `package.json` with the pnpm, Prettier and husky setup of `skills/copy-editor/package.json`
+   - `.prettierignore`, `.lintstagedrc.mjs`, and `.github/workflows/ci.yml` running `pnpm validate`
    - `README.md`, `LICENSE` (MIT), `.gitignore`
+
+   After adding the submodule (step 4), run `pnpm format:sync` to copy the shared config into it, then `pnpm install` inside it.
+
 3. Commit and push the plugin repo to `main`. A submodule can only point at a pushed commit.
 4. Here: `git submodule add https://github.com/mkolew/<name>.git skills/<name>`, then set `branch` and `ignore` as above.
 5. Add the marketplace entry with the `github` source and a `category`.
 6. Add a row to the "Available skills" table in `README.md`, linking to the GitHub repo.
-7. Run `npm run verify` (it skips submodule folders and checks only that external entries name a `repo`), then `claude plugin validate .`.
+7. Run `pnpm verify` (it skips submodule folders and checks only that external entries name a `repo`), then `claude plugin validate .`.
 
 ### Add an in-repo skill
 
-Follow "Adding a new skill" in `README.md`. `npm run verify` enforces it:
+Follow "Adding a new skill" in `README.md`. `pnpm verify` enforces it:
+
 - `SKILL.md`, `README.md`, `examples/prompts.md` and `.claude-plugin/plugin.json` with `author.name`
 - a marketplace entry whose `source` is `./skills/<name>`
 
@@ -82,5 +88,5 @@ Bump `version` in `plugin.json` on every meaningful change.
 ## Before you finish
 
 - `git submodule status` shows no `+` (a pointer differing from the checkout) unless you meant to commit it.
-- `npm run verify` passes.
+- `pnpm verify` passes.
 - Tell the user what was committed and pushed in each repo, with the short SHAs.

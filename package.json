@@ -4,8 +4,23 @@
   "private": true,
   "description": "Reusable building blocks for AI coding agents — skills installable with `npx skills add`, and more as it grows",
   "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": "^24"
+  },
   "scripts": {
     "list": "node scripts/list-skills.mjs",
-    "verify": "node scripts/verify-skills.mjs"
+    "verify": "node scripts/verify-skills.mjs",
+    "format": "prettier . --check",
+    "format:fix": "prettier . --write",
+    "format:sync": "node scripts/format/sync-format.mjs",
+    "format:check": "node scripts/format/sync-format.mjs --check",
+    "validate": "pnpm format && pnpm verify && pnpm format:check",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "9.1.7",
+    "lint-staged": "17.6.0",
+    "prettier": "3.9.9"
   }
 }

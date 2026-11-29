@@ -20,10 +20,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadSkills, parseFrontmatter, SKILLS_DIR } from './lib.mjs';
 
-const MARKETPLACE_FILE = new URL(
-  '../.claude-plugin/marketplace.json',
-  import.meta.url,
-).pathname;
+const MARKETPLACE_FILE = new URL('../.claude-plugin/marketplace.json', import.meta.url).pathname;
 
 const problems = [];
 const skills = loadSkills();
@@ -40,30 +37,26 @@ for (const skill of skills) {
     problems.push(`${where}/SKILL.md: missing frontmatter block`);
     continue;
   }
-  if (!skill.fields.name)
-    problems.push(`${where}/SKILL.md: missing "name" in frontmatter`);
+  if (!skill.fields.name) problems.push(`${where}/SKILL.md: missing "name" in frontmatter`);
   else if (skill.fields.name !== skill.dir) {
     problems.push(
-      `${where}/SKILL.md: name "${skill.fields.name}" does not match directory "${skill.dir}"`,
+      `${where}/SKILL.md: name "${skill.fields.name}" does not match directory "${skill.dir}"`
     );
   }
   if (!skill.fields.description)
     problems.push(`${where}/SKILL.md: missing "description" in frontmatter`);
   else if (skill.fields.description.length > 1024) {
     problems.push(
-      `${where}/SKILL.md: description exceeds 1024 characters (${skill.fields.description.length})`,
+      `${where}/SKILL.md: description exceeds 1024 characters (${skill.fields.description.length})`
     );
   }
-  if (skill.body.trim().length < 100)
-    problems.push(`${where}/SKILL.md: body looks empty`);
+  if (skill.body.trim().length < 100) problems.push(`${where}/SKILL.md: body looks empty`);
   if (!existsSync(join(SKILLS_DIR, skill.dir, 'README.md'))) {
-    problems.push(
-      `${where}: missing README.md (every skill must document itself for humans)`,
-    );
+    problems.push(`${where}: missing README.md (every skill must document itself for humans)`);
   }
   if (!existsSync(join(SKILLS_DIR, skill.dir, 'examples', 'prompts.md'))) {
     problems.push(
-      `${where}: missing examples/prompts.md (every skill must ship copy-paste prompts)`,
+      `${where}: missing examples/prompts.md (every skill must ship copy-paste prompts)`
     );
   }
 }
@@ -76,24 +69,17 @@ if (!existsSync(MARKETPLACE_FILE)) {
   try {
     marketplace = JSON.parse(readFileSync(MARKETPLACE_FILE, 'utf8'));
   } catch (err) {
-    problems.push(
-      `.claude-plugin/marketplace.json: invalid JSON (${err.message})`,
-    );
+    problems.push(`.claude-plugin/marketplace.json: invalid JSON (${err.message})`);
   }
   if (marketplace) {
-    if (!marketplace.name)
-      problems.push('.claude-plugin/marketplace.json: missing "name"');
+    if (!marketplace.name) problems.push('.claude-plugin/marketplace.json: missing "name"');
     if (!marketplace.owner?.name)
       problems.push('.claude-plugin/marketplace.json: missing "owner.name"');
 
-    const entries = Array.isArray(marketplace.plugins)
-      ? marketplace.plugins
-      : [];
-    if (entries.length === 0)
-      problems.push('.claude-plugin/marketplace.json: "plugins" is empty');
+    const entries = Array.isArray(marketplace.plugins) ? marketplace.plugins : [];
+    if (entries.length === 0) problems.push('.claude-plugin/marketplace.json: "plugins" is empty');
 
-    // Each plugin must have its own distinct source directory — sharing one
-    // source across entries makes plugin identity ambiguous to installers.
+    // A source shared by two plugins makes their identity ambiguous to installers.
     const published = new Set();
     for (const entry of entries) {
       const label = `.claude-plugin/marketplace.json: plugin "${entry.name ?? '<unnamed>'}"`;
@@ -102,15 +88,14 @@ if (!existsSync(MARKETPLACE_FILE)) {
 
       // An object source lives in another repo: no local directory to check.
       if (entry.source && typeof entry.source === 'object') {
-        if (!entry.source.repo)
-          problems.push(`${label}: external "source" missing "repo"`);
+        if (!entry.source.repo) problems.push(`${label}: external "source" missing "repo"`);
         continue;
       }
 
       const expected = `./skills/${entry.name}`;
       if (entry.source !== expected) {
         problems.push(
-          `${label}: "source" must be "${expected}" (each plugin needs its own source directory)`,
+          `${label}: "source" must be "${expected}" (each plugin needs its own source directory)`
         );
         continue;
       }
@@ -119,17 +104,10 @@ if (!existsSync(MARKETPLACE_FILE)) {
         problems.push(`${label}: source "${entry.source}" has no SKILL.md`);
         continue;
       }
-      const pluginManifest = join(
-        SKILLS_DIR,
-        dir,
-        '.claude-plugin',
-        'plugin.json',
-      );
+      const pluginManifest = join(SKILLS_DIR, dir, '.claude-plugin', 'plugin.json');
       let manifest;
       if (!existsSync(pluginManifest)) {
-        problems.push(
-          `${label}: missing skills/${dir}/.claude-plugin/plugin.json`,
-        );
+        problems.push(`${label}: missing skills/${dir}/.claude-plugin/plugin.json`);
       } else {
         try {
           manifest = JSON.parse(readFileSync(pluginManifest, 'utf8'));
@@ -155,27 +133,21 @@ if (!existsSync(MARKETPLACE_FILE)) {
         }
         const { fields, body } = parseFrontmatter(readFileSync(file, 'utf8'));
         const name = sub.split('/').pop();
-        if (!fields)
-          problems.push(`${where}/SKILL.md: missing frontmatter block`);
+        if (!fields) problems.push(`${where}/SKILL.md: missing frontmatter block`);
         else if (fields.name !== name)
           problems.push(
-            `${where}/SKILL.md: name "${fields.name}" does not match directory "${name}"`,
+            `${where}/SKILL.md: name "${fields.name}" does not match directory "${name}"`
           );
         else if (!fields.description || fields.description.length > 1024)
-          problems.push(
-            `${where}/SKILL.md: description missing or over 1024 characters`,
-          );
-        if (body.trim().length < 100)
-          problems.push(`${where}/SKILL.md: body looks empty`);
+          problems.push(`${where}/SKILL.md: description missing or over 1024 characters`);
+        if (body.trim().length < 100) problems.push(`${where}/SKILL.md: body looks empty`);
       }
       published.add(dir);
     }
 
     for (const skill of skills) {
       if (!skill.error && !published.has(skill.dir)) {
-        problems.push(
-          `skills/${skill.dir}: not published in .claude-plugin/marketplace.json`,
-        );
+        problems.push(`skills/${skill.dir}: not published in .claude-plugin/marketplace.json`);
       }
     }
   }

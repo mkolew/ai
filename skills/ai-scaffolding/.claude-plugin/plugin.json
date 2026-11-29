@@ -10,12 +10,5 @@
   "homepage": "https://github.com/mkolew/ai/blob/main/skills/ai-scaffolding/README.md",
   "repository": "https://github.com/mkolew/ai",
   "skills": ["./"],
-  "keywords": [
-    "claude-md",
-    "agents-md",
-    "copilot",
-    "cursor",
-    "codex",
-    "scaffolding"
-  ]
+  "keywords": ["claude-md", "agents-md", "copilot", "cursor", "codex", "scaffolding"]
 }

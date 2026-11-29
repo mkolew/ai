@@ -26,7 +26,7 @@ export function parseFrontmatter(content) {
  *
  * @returns {Set<string>} directory names under skills/, relative to it.
  */
-function submodules() {
+export function submodules() {
   const file = new URL('../.gitmodules', import.meta.url).pathname;
   if (!existsSync(file)) return new Set();
   const paths = readFileSync(file, 'utf8').matchAll(/^[ \t]*path[ \t]*=(.*)$/gm);
@@ -34,7 +34,7 @@ function submodules() {
     [...paths]
       .map(([, p]) => p.trim())
       .filter((p) => p.startsWith('skills/'))
-      .map((p) => p.slice('skills/'.length)),
+      .map((p) => p.slice('skills/'.length))
   );
 }
 
@@ -54,7 +54,7 @@ export function loadExternalSkills() {
     .map((plugin) => ({
       name: plugin.name,
       description: plugin.description ?? '(no description)',
-      repo: plugin.source.repo ?? plugin.source.url ?? 'elsewhere'
+      repo: plugin.source.repo ?? plugin.source.url ?? 'elsewhere',
     }));
 }
 
@@ -69,9 +69,7 @@ export function loadSkills() {
       if (!existsSync(skillFile)) {
         return { dir, error: 'missing SKILL.md' };
       }
-      const { fields, body } = parseFrontmatter(
-        readFileSync(skillFile, 'utf8'),
-      );
+      const { fields, body } = parseFrontmatter(readFileSync(skillFile, 'utf8'));
       return { dir, file: skillFile, fields, body };
     });
 }

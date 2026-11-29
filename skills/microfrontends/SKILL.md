@@ -47,15 +47,18 @@ If neither key exists but federation tooling is present, ask the user whether th
 ## Step 3 — Architecture clarification flow
 
 **If HOST detected:**
+
 - ask how many remote apps exist in the whole system
 - request absolute local paths for each remote so they can be analyzed too
 - if remotes are discovered via a runtime manifest, ask for the manifest content or endpoint
 
 **If REMOTE detected:**
+
 - ask for the host/shell path
 - ask whether other remotes exist in the system (and their paths)
 
 **If MONOREPO** (multiple apps with federation configs under one repo):
+
 - treat it as the full system graph: identify the host, the remotes, and the relationships between them
 - no path questions needed — everything is local
 
@@ -120,6 +123,7 @@ Check whether remotes are wrapped as Web Components. Indicators:
 - a host-side wrapper component that loads the remote, creates its element, assigns props as element properties, and subscribes to element events via `addEventListener`
 
 If yes:
+
 - assume framework (and framework-version) isolation is **intentional** — mixed frameworks and mixed versions are acceptable in this design
 - recommend DOM-based communication only: attributes/properties in, CustomEvents out
 
