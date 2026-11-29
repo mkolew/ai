@@ -73,17 +73,19 @@ Then commit each moved pointer as in step 6.
 3. Commit and push the plugin repo to `main`. A submodule can only point at a pushed commit.
 4. Here: `git submodule add https://github.com/mkolew/<name>.git skills/<name>`, then set `branch` and `ignore` as above.
 5. Add the marketplace entry with the `github` source and a `category`.
-6. Add a row to the "Available skills" table in `README.md`, linking to the GitHub repo.
+6. Add a row to the "Skills" table in `README.md` (alphabetical), linking to the GitHub repo, and keep the line under it that names the submodules up to date.
 7. Run `pnpm verify` (it skips submodule folders and checks only that external entries name a `repo`), then `claude plugin validate .`.
 
 ### Add an in-repo skill
 
-Follow "Adding a new skill" in `README.md`. `pnpm verify` enforces it:
+Create `skills/<name>/` with the files `pnpm verify` requires:
 
-- `SKILL.md`, `README.md`, `examples/prompts.md` and `.claude-plugin/plugin.json` with `author.name`
-- a marketplace entry whose `source` is `./skills/<name>`
+- `SKILL.md` with frontmatter `name` (matching the folder) and a one-line `description` under 1024 characters that says when the skill triggers; then the instructions
+- `README.md` for humans (what it does, install lines, an example) and `examples/prompts.md` with copy-paste prompts using `<ALL CAPS>` placeholders
+- `.claude-plugin/plugin.json` with `name`, `description`, `license`, `author.name` and `"skills": ["./"]`, and no `version` (every push is a release)
+- an entry in `.claude-plugin/marketplace.json` with `"source": "./skills/<name>"` and a `category`
 
-No `version` in `plugin.json`: every push is a release.
+Then add a one-sentence row to the "Skills" table in `README.md` (alphabetical), and run `pnpm verify` and `claude plugin validate .`.
 
 ## Before you finish
 

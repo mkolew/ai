@@ -30,7 +30,7 @@ Set up AI agent configs. Answering your interview in advance:
 - Folders: <e.g. frontend in apps/web, backend in apps/api — or "repo root">
 - Frontend: <React/Next.js | Angular | Vue/Nuxt | Svelte/SvelteKit | other | n/a>
 - Backend: <Node/TypeScript | Java/Spring | Python | Go | .NET | other | n/a>
-- Target agents: <Claude Code, Cursor, Copilot, Codex, Gemini CLI> + AGENTS.md
+- Target agents: <Claude Code, Cursor, Copilot, Codex, Antigravity CLI, Gemini CLI> + AGENTS.md
 - Extras: starter skills <yes/no>, hooks <yes/no>, MCP servers <e.g. GitHub,
   Postgres, Playwright — or "none">
 
@@ -44,7 +44,7 @@ Keep any existing agent config unless I say otherwise.
 ```text
 /ai-scaffolding
 
-I only use <Claude Code | Cursor | GitHub Copilot | OpenAI Codex | Gemini CLI>.
+I only use <Claude Code | Cursor | GitHub Copilot | OpenAI Codex | Antigravity CLI | Gemini CLI>.
 Generate just that tool's configuration plus AGENTS.md as the cross-tool
 baseline. Skip everything else.
 ```

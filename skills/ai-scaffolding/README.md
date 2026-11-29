@@ -5,14 +5,15 @@ skill interviews you (project type, folder layout, tech stack, which agents
 you use), inspects your repo to pre-fill what it can, then generates
 tailored config files in the exact locations each tool reads:
 
-| Agent          | What you get                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------- |
-| Claude Code    | `CLAUDE.md`, `.claude/` (settings, skills, commands, agents, hooks), `.mcp.json`            |
-| GitHub Copilot | `.github/copilot-instructions.md`, instructions, prompts, agents, hooks, `.vscode/mcp.json` |
-| Cursor         | `.cursor/rules/*.mdc` (all three activation modes), commands, hooks, `mcp.json`             |
-| OpenAI Codex   | `AGENTS.md`, `.codex/config.toml` (MCP, agents, hooks)                                      |
-| Gemini CLI     | `GEMINI.md`, `.gemini/settings.json`, TOML commands                                         |
-| AGENTS.md      | the cross-tool baseline, read by 28+ tools — always recommended                             |
+| Agent           | What you get                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| Claude Code     | `CLAUDE.md`, `.claude/` (settings, skills, commands, agents, hooks), `.mcp.json`            |
+| GitHub Copilot  | `.github/copilot-instructions.md`, instructions, prompts, agents, hooks, `.vscode/mcp.json` |
+| Cursor          | `.cursor/rules/*.mdc` (all three activation modes), commands, hooks, agents, `mcp.json`     |
+| OpenAI Codex    | `AGENTS.md`, `.codex/config.toml` (MCP, hooks), `.codex/agents/`, `.agents/skills/`         |
+| Antigravity CLI | `AGENTS.md`/`GEMINI.md`, `.agents/` (rules, skills, agents, hooks, `mcp_config.json`)       |
+| Gemini CLI      | `GEMINI.md`, `.gemini/settings.json`, TOML commands (being replaced by Antigravity CLI)     |
+| AGENTS.md       | the cross-tool baseline, read by most major agents — always recommended                     |
 
 Generated content is real, not boilerplate: your actual commands, your
 folder tree, opinionated conventions for your chosen stack (React, Angular,
@@ -57,7 +58,7 @@ Agent: Detected: pnpm workspace, Next.js app in apps/web, Fastify API in
        1. Project type: both (frontend + backend)?
        2. Frontend: Next.js in apps/web?
        3. Backend: Node/TypeScript (Fastify) in apps/api?
-       4. Which agents? (Claude Code / Copilot / Cursor / Codex / Gemini)
+       4. Which agents? (Claude Code / Copilot / Cursor / Codex / Antigravity / Gemini)
           — I recommend AGENTS.md in any case.
 
 You:   All correct. Claude Code + Cursor + AGENTS.md.
@@ -89,8 +90,8 @@ embedded in the SKILL.md and says so.
   agent or fixes a format.
 - **Detect before asking.** Lockfiles, framework configs, and workspace
   markers answer most interview questions — you confirm instead of typing.
-- **Honest gaps.** Tools missing a building block (Gemini has no hooks,
-  Cursor has no custom subagents) are reported as gaps, never faked with
+- **Honest gaps.** Tools missing a building block (Codex and Antigravity
+  have no prompt files) are reported as gaps, never faked with
   invented config files.
 - **Placeholder secrets only.** Every MCP config uses `${VAR}` /
   `${input:id}` style references; the skill refuses to write a real-looking
