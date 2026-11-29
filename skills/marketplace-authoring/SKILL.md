@@ -29,7 +29,11 @@ The user works only inside this repo. You handle the submodule chores so they ne
 ```bash
 git submodule update --init --recursive
 git config submodule.recurse true   # pull/checkout then keep submodules in step
+# Submodules clone over HTTPS, which can't push without a token: push over SSH instead.
+git submodule foreach 'git remote set-url --push origin "git@github.com:mkolew/$(basename "$sm_path").git"'
 ```
+
+Also run the last line after adding a new submodule. If a push fails with `could not read Username`, this step was skipped.
 
 Check with `git submodule status`. A leading `-` means the submodule isn't initialised.
 

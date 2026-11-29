@@ -1,7 +1,7 @@
 {
   "name": "marketplace-authoring",
   "description": "Maintain the mkolew/ai marketplace, including plugins that live in their own repos as git submodules: initialise them, edit off a detached HEAD, push inside the submodule before bumping the pointer, bump versions, and add new plugins with their marketplace entry and README row.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "author": {
     "name": "Marjan Kolev",

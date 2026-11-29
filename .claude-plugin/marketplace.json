@@ -57,7 +57,7 @@
         "source": "github",
         "repo": "mkolew/copy-editor"
       },
-      "description": "A copy editor and language editor (лектор, eindredacteur) for English (US and UK), Dutch and Macedonian: grammar, spelling and style, translation and word-list review for meaning, nuance and false friends, style sheets for books. Accepts everyday speech and slang; always asks about offensive words.",
+      "description": "A copy editor and language editor, with one checklist skill per language: grammar, spelling and style, translation and word-list review for meaning, nuance and false friends, style sheets for books. Accepts everyday speech and slang; always asks about offensive words.",
       "category": "writing"
     },
     {
