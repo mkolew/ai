@@ -1,4 +1,10 @@
-# AI
+<p align="center">
+  <img src="assets/hero.svg" alt="A stack of building blocks, a new blue block being lowered onto the top" width="400">
+</p>
+
+<h1 align="center">AI</h1>
+
+<p align="center"><i>One skill, one job, done well.</i></p>
 
 Reusable building blocks for working with AI coding agents (Claude Code, Codex, Cursor, and others). Today that's **agent skills** — markdown instructions that teach an agent to perform a specialized task well — but the repo isn't skills-only by design; other agent-facing tooling lands here as it comes up.
 

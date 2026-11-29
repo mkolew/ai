@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 320" width="440" height="320">
+  <!-- Building blocks in ink: each skill is a block, and a new one is being lowered onto the stack. -->
+  <defs>
+    <!-- Slight wobble so the strokes read as drawn by hand rather than set by a machine. -->
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="5" />
+      <feDisplacementMap in="SourceGraphic" scale="3.5" />
+    </filter>
+  </defs>
+
+  <g filter="url(#ink)" stroke="#1B1B1B" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Bottom row: two blocks, white fill so they stay readable on GitHub's dark theme too. -->
+    <g fill="#FFFFFF" stroke-width="3.5">
+      <path d="M116 226 L130 214 H312 L298 226 Z" />
+      <path d="M298 226 L312 214 V274 L298 286 Z" />
+      <rect x="116" y="226" width="91" height="60" />
+      <rect x="207" y="226" width="91" height="60" />
+    </g>
+
+    <!-- Middle block, set across the joint below it. -->
+    <g fill="#FFFFFF" stroke-width="3.5">
+      <path d="M162 166 L176 154 H266 L252 166 Z" />
+      <path d="M252 166 L266 154 V214 L252 226 Z" />
+      <rect x="162" y="166" width="90" height="60" />
+    </g>
+
+    <!-- What each block holds: a checklist, steps, instructions. -->
+    <g fill="none" stroke-width="3">
+      <path d="M148 256 l8 10 l16 -22" />
+      <path d="M230 246 h44 M230 258 h44 M230 270 h30" />
+      <path d="M178 196 q7 -6 14 0 t14 0 t14 0 t14 0" />
+    </g>
+
+    <!-- The new block, in blue, on its way down: the plus is the skill not written yet. -->
+    <g stroke-width="3.5">
+      <path d="M162 86 L176 74 H266 L252 86 Z" fill="#FFFFFF" />
+      <path d="M252 86 L266 74 V134 L252 146 Z" fill="#FFFFFF" />
+      <rect x="162" y="86" width="90" height="60" fill="#2F6FDB" />
+      <path d="M207 102 v28 M193 116 h28" fill="none" stroke="#FFFFFF" stroke-width="4" />
+    </g>
+
+    <!-- Motion: short strokes either side, showing the drop. -->
+    <g fill="none" stroke-width="3">
+      <path d="M144 96 v14 M144 120 v8" />
+      <path d="M282 92 v14 M282 116 v8" />
+    </g>
+  </g>
+</svg>

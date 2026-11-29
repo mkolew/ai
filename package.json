@@ -1,7 +1,7 @@
 {
   "name": "ai",
   "private": true,
-  "description": "Reusable skills for AI coding agents",
+  "description": "Reusable building blocks for AI coding agents",
   "type": "module",
   "packageManager": "pnpm@12.8.1",
   "engines": {
