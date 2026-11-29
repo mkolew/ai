@@ -63,7 +63,7 @@
     {
       "name": "marketplace-authoring",
       "source": "./skills/marketplace-authoring",
-      "description": "Maintain this marketplace, including plugins that live in their own repos as git submodules: initialise them, edit off a detached HEAD, push inside the submodule before bumping the pointer, bump versions, and add new plugins with their marketplace entry and README row.",
+      "description": "Maintain this marketplace, including plugins that live in their own repos as git submodules: initialise them, edit off a detached HEAD, push inside the submodule before bumping the pointer, and add new plugins with their marketplace entry and README row.",
       "category": "development"
     }
   ]

@@ -1,8 +1,7 @@
 {
   "name": "ai",
-  "version": "1.0.0",
   "private": true,
-  "description": "Reusable building blocks for AI coding agents — skills installable with `npx skills add`, and more as it grows",
+  "description": "Reusable skills for AI coding agents",
   "type": "module",
   "packageManager": "pnpm@12.8.1",
   "engines": {
@@ -15,8 +14,9 @@
     "format:fix": "prettier . --write",
     "format:sync": "node scripts/format/sync-format.mjs",
     "format:check": "node scripts/format/sync-format.mjs --check",
-    "validate": "pnpm format && pnpm verify && pnpm format:check",
-    "prepare": "husky"
+    "validate": "pnpm format && pnpm verify && pnpm format:check && pnpm test",
+    "prepare": "husky",
+    "test": "node --test \"scripts/**/*.test.mjs\""
   },
   "devDependencies": {
     "husky": "9.1.7",

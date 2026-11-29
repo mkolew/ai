@@ -11,6 +11,14 @@ appears in a pull request and never needs the team's agreement.
 
 ## Install
 
+As a Claude Code plugin:
+
+```text
+/plugin install startup-script --marketplace mkolew/ai
+```
+
+With the `skills` installer (any agent):
+
 ```bash
 npx skills@latest add mkolew/ai --skill startup-script
 ```

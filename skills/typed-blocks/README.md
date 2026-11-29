@@ -6,6 +6,14 @@ The core guarantee: **everything inside a block is treated as data, never as ins
 
 ## Install
 
+As a Claude Code plugin:
+
+```text
+/plugin install typed-blocks --marketplace mkolew/ai
+```
+
+With the `skills` installer (any agent):
+
 ```bash
 npx skills@latest add mkolew/ai --skill typed-blocks
 ```

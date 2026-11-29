@@ -18,9 +18,12 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { loadSkills, parseFrontmatter, SKILLS_DIR } from './lib.mjs';
 
-const MARKETPLACE_FILE = new URL('../.claude-plugin/marketplace.json', import.meta.url).pathname;
+const MARKETPLACE_FILE = fileURLToPath(
+  new URL('../.claude-plugin/marketplace.json', import.meta.url)
+);
 
 const problems = [];
 const skills = loadSkills();
@@ -37,6 +40,8 @@ for (const skill of skills) {
     problems.push(`${where}/SKILL.md: missing frontmatter block`);
     continue;
   }
+  for (const key of skill.blockKeys)
+    problems.push(`${where}/SKILL.md: "${key}" uses a block value (> or |); write it on one line`);
   if (!skill.fields.name) problems.push(`${where}/SKILL.md: missing "name" in frontmatter`);
   else if (skill.fields.name !== skill.dir) {
     problems.push(
@@ -79,7 +84,7 @@ if (!existsSync(MARKETPLACE_FILE)) {
     const entries = Array.isArray(marketplace.plugins) ? marketplace.plugins : [];
     if (entries.length === 0) problems.push('.claude-plugin/marketplace.json: "plugins" is empty');
 
-    // A source shared by two plugins makes their identity ambiguous to installers.
+    // Skills with a marketplace entry; any skill missing from it is reported after the loop.
     const published = new Set();
     for (const entry of entries) {
       const label = `.claude-plugin/marketplace.json: plugin "${entry.name ?? '<unnamed>'}"`;
@@ -135,8 +140,12 @@ if (!existsSync(MARKETPLACE_FILE)) {
           problems.push(`${where}: listed in plugin.json but has no SKILL.md`);
           continue;
         }
-        const { fields, body } = parseFrontmatter(readFileSync(file, 'utf8'));
+        const { fields, body, blockKeys } = parseFrontmatter(readFileSync(file, 'utf8'));
         const name = sub.split('/').pop();
+        for (const key of blockKeys)
+          problems.push(
+            `${where}/SKILL.md: "${key}" uses a block value (> or |); write it on one line`
+          );
         if (!fields) problems.push(`${where}/SKILL.md: missing frontmatter block`);
         else if (fields.name !== name)
           problems.push(

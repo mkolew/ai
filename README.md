@@ -8,49 +8,25 @@ Each skill lives in its own directory, described by a `SKILL.md` the agent reads
 
 ```text
 .claude-plugin/
-  marketplace.json   # Claude Code plugin catalog — one plugin per skill
+  marketplace.json   # plugin catalog: one plugin per skill
 skills/
-  ai-scaffolding/
-    SKILL.md      # frontmatter (name, description) + agent instructions
-    README.md     # human-facing docs for the skill
+  <skill>/           # an in-repo skill
+    SKILL.md         # frontmatter (name, description) + agent instructions
+    README.md        # human-facing docs for the skill
     examples/
-      prompts.md  # copy-paste prompts for common cases
-  comment-hygiene/
-    SKILL.md
-    README.md
-    examples/
-      prompts.md
-    references/
-      languages.md # per-language comment + doc-comment rules
-  microfrontends/
-    SKILL.md
-    README.md
-    examples/
-      prompts.md
-  reviewer/          # a bundle: one plugin, eleven skills
-    SKILL.md         # /reviewer entry point, routes files to the checklists
-    README.md
-    examples/
-      prompts.md
-    reviewer-godot/
-      SKILL.md       # one checklist per technology: godot, unity, shell, python,
-                     # cloudflare, web, data, tooling, docs; plus readability
-  startup-script/
-    SKILL.md
-    README.md
-    examples/
-      prompts.md
-    references/
-      patterns.md # tested bash primitives the skill reuses
-  typed-blocks/
-    SKILL.md
-    README.md
-    examples/
-      prompts.md
+      prompts.md     # copy-paste prompts for common cases
+    references/      # optional: files SKILL.md sends the agent to
+    .claude-plugin/
+      plugin.json    # publishes the skill as its own plugin
+  reviewer/          # a bundle: one plugin, a router skill plus one checklist skill per technology
+  copy-editor/       # git submodule: its own repo (mkolew/copy-editor), linked here
+  gameplay-promo/    # git submodule: its own repo (mkolew/gameplay-promo), linked here
 scripts/
   lib.mjs            # shared frontmatter parser + skill loader
-  list-skills.mjs    # catalog all skills in this repo
-  verify-skills.mjs  # validate frontmatter, structure, and per-skill README (CI-friendly)
+  list-skills.mjs    # catalog every skill, in-repo and external
+  verify-skills.mjs  # validate skills, plugin manifests and the catalog (CI-friendly)
+  format/
+    sync-format.mjs  # copy the shared tooling config into every submodule (--check in CI)
 ```
 
 Skills are **prompts, not code**: the agent reads the skill and follows its workflow. That keeps every skill pluggable, independent, and agent-platform agnostic.
@@ -63,16 +39,10 @@ Two ways to install: as a **Claude Code plugin** from the marketplace in this re
 
 This repo doubles as a plugin marketplace named `mkolew`. Each skill ships as its own plugin, so you install only the ones you want.
 
-**Inside Claude Code.** Add the marketplace once, then install per plugin:
+**Inside Claude Code.** Install any plugin from [Available skills](#available-skills) in one step; the marketplace is added on the way:
 
 ```text
-/plugin marketplace add mkolew/ai
-/plugin install microfrontends@mkolew
-/plugin install ai-scaffolding@mkolew
-/plugin install typed-blocks@mkolew
-/plugin install startup-script@mkolew
-/plugin install comment-hygiene@mkolew
-/plugin install reviewer@mkolew
+/plugin install <name> --marketplace mkolew/ai
 /reload-plugins
 ```
 
@@ -102,7 +72,7 @@ claude plugin install typed-blocks@mkolew -s project # shared with the team
 }
 ```
 
-**After installing**, Claude invokes each skill automatically from its `description` triggers. To invoke one by hand, use the plugin namespace: `/microfrontends:microfrontends`, `/ai-scaffolding:ai-scaffolding`, `/typed-blocks:typed-blocks`, `/startup-script:startup-script`, `/reviewer:reviewer` (or one checklist, e.g. `/reviewer:reviewer-godot`).
+**After installing**, Claude invokes each skill automatically from its `description` triggers. To invoke one by hand, use the plugin namespace `/<plugin>:<skill>`, e.g. `/typed-blocks:typed-blocks`; a bundle exposes each of its skills, e.g. `/reviewer:reviewer-godot` or `/copy-editor:dutch`.
 
 **Updates.** Run `/plugin marketplace update mkolew` to refresh the catalog. Plugins carry no `version`, so Claude Code versions them by commit: every push to `main` is an update — see [Releasing](#releasing).
 
@@ -115,15 +85,24 @@ Install skills from this repo with the [`skills`](https://www.npmjs.com/package/
 npx skills@latest add mkolew/ai
 
 # install a specific skill
-npx skills@latest add mkolew/ai --skill microfrontends
-npx skills@latest add mkolew/ai --skill ai-scaffolding
-npx skills@latest add mkolew/ai --skill typed-blocks
-npx skills@latest add mkolew/ai --skill startup-script
-npx skills@latest add mkolew/ai --skill comment-hygiene
-npx skills@latest add mkolew/ai --skill reviewer
+npx skills@latest add mkolew/ai --skill <name>
+
+# a plugin that lives in its own repo (a submodule here): install from that repo
+npx skills@latest add mkolew/copy-editor
 ```
 
 The installer copies the skill into your agent's skill directory (e.g. `.claude/skills/` for Claude Code), where it becomes automatically discoverable.
+
+### Setup
+
+```bash
+git clone --recurse-submodules git@github.com:mkolew/ai.git   # the submodules are part of pnpm validate
+cd ai
+pnpm install                                                    # Node 24 (.nvmrc); installs Prettier and the husky hooks
+pnpm -C skills/copy-editor install && pnpm -C skills/gameplay-promo install
+```
+
+Already cloned without submodules? `git submodule update --init`. To work inside the submodules, use the `marketplace-authoring` skill: it handles the submodule chores.
 
 ### Repo maintenance commands
 

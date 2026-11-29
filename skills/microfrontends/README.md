@@ -6,6 +6,14 @@ Terminology the skill works with: **host = shell** (the container app; a system 
 
 ## Install
 
+As a Claude Code plugin:
+
+```text
+/plugin install microfrontends --marketplace mkolew/ai
+```
+
+With the `skills` installer (any agent):
+
 ```bash
 npx skills@latest add mkolew/ai --skill microfrontends
 ```

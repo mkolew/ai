@@ -19,6 +19,14 @@ It only enforces on comments the agent writes or directly touches — it won't m
 
 ## Install
 
+As a Claude Code plugin:
+
+```text
+/plugin install comment-hygiene --marketplace mkolew/ai
+```
+
+With the `skills` installer (any agent):
+
 ```bash
 npx skills@latest add mkolew/ai --skill comment-hygiene
 ```

@@ -23,8 +23,7 @@ The bundle holds one entry point, nine technology checklists and one readability
 As a Claude Code plugin, which installs all eleven skills:
 
 ```text
-/plugin marketplace add mkolew/ai
-/plugin install reviewer@mkolew
+/plugin install reviewer --marketplace mkolew/ai
 ```
 
 With the `skills` installer:

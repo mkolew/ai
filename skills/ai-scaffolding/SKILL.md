@@ -69,8 +69,11 @@ keep / merge / replace. Default to keep.
 ## Step 3 — Fetch the reference
 
 ```bash
-git clone --depth 1 https://github.com/mkolew/ai-scaffolding /tmp/ai-scaffolding-ref
+REF="$(mktemp -d)/ai-scaffolding"   # a fresh folder each run, so a second run never collides
+git clone --depth 1 https://github.com/mkolew/ai-scaffolding "$REF"
 ```
+
+Read the reference from `$REF` below.
 
 Read `COPY_TO_ROOT/README.md` (per-agent comparison table and layout) and
 skim the config files for the agents the user selected — they are the

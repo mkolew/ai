@@ -21,6 +21,14 @@ frontend+backend monorepos.
 
 ## Install
 
+As a Claude Code plugin:
+
+```text
+/plugin install ai-scaffolding --marketplace mkolew/ai
+```
+
+With the `skills` installer (any agent):
+
 ```bash
 npx skills@latest add mkolew/ai --skill ai-scaffolding
 ```

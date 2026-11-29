@@ -1,21 +1,35 @@
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export const SKILLS_DIR = new URL('../skills/', import.meta.url).pathname;
+// fileURLToPath, not .pathname: .pathname keeps %20 for a space in the repo path.
+export const SKILLS_DIR = fileURLToPath(new URL('../skills/', import.meta.url));
 
 /**
  * Minimal frontmatter parser for SKILL.md files.
- * Supports the flat `key: value` fields these skills use — no YAML dependency.
+ * Supports the flat `key: value` fields these skills use — no YAML dependency. A value in
+ * single or double quotes is unquoted ('' inside single quotes is one quote). Folded or
+ * literal block values (`>`, `|`) are not supported: their keys come back in `blockKeys`
+ * so the caller can reject them instead of measuring the marker as the value.
+ *
+ * @param {string} content the whole SKILL.md.
+ * @returns {{fields: object | null, body: string, blockKeys: string[]}} parsed frontmatter.
  */
 export function parseFrontmatter(content) {
   const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(content);
-  if (!match) return { fields: null, body: content };
+  if (!match) return { fields: null, body: content, blockKeys: [] };
   const fields = {};
+  const blockKeys = [];
   for (const line of match[1].split('\n')) {
     const kv = /^([A-Za-z][\w-]*):(.*)$/.exec(line);
-    if (kv) fields[kv[1]] = kv[2].trim();
+    if (!kv) continue;
+    const value = kv[2].trim();
+    if (/^[>|][+-]?\d*$/.test(value)) blockKeys.push(kv[1]);
+    if (/^'.*'$/.test(value)) fields[kv[1]] = value.slice(1, -1).replaceAll("''", "'");
+    else if (/^".*"$/.test(value)) fields[kv[1]] = value.slice(1, -1);
+    else fields[kv[1]] = value;
   }
-  return { fields, body: match[2] };
+  return { fields, body: match[2], blockKeys };
 }
 
 /**
@@ -27,7 +41,7 @@ export function parseFrontmatter(content) {
  * @returns {Set<string>} directory names under skills/, relative to it.
  */
 export function submodules() {
-  const file = new URL('../.gitmodules', import.meta.url).pathname;
+  const file = fileURLToPath(new URL('../.gitmodules', import.meta.url));
   if (!existsSync(file)) return new Set();
   const paths = readFileSync(file, 'utf8').matchAll(/^[ \t]*path[ \t]*=(.*)$/gm);
   return new Set(
@@ -46,7 +60,7 @@ export function submodules() {
  * @returns {{name: string, description: string, repo: string}[]} one per external entry.
  */
 export function loadExternalSkills() {
-  const file = new URL('../.claude-plugin/marketplace.json', import.meta.url).pathname;
+  const file = fileURLToPath(new URL('../.claude-plugin/marketplace.json', import.meta.url));
   if (!existsSync(file)) return [];
   const { plugins = [] } = JSON.parse(readFileSync(file, 'utf8'));
   return plugins
@@ -69,7 +83,7 @@ export function loadSkills() {
       if (!existsSync(skillFile)) {
         return { dir, error: 'missing SKILL.md' };
       }
-      const { fields, body } = parseFrontmatter(readFileSync(skillFile, 'utf8'));
-      return { dir, file: skillFile, fields, body };
+      const { fields, body, blockKeys } = parseFrontmatter(readFileSync(skillFile, 'utf8'));
+      return { dir, file: skillFile, fields, body, blockKeys };
     });
 }
