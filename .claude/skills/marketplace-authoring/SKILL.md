@@ -1,6 +1,6 @@
 ---
 name: marketplace-authoring
-description: 'Maintain the mkolew/ai skills marketplace, including plugins that live in their own repositories as git submodules (gameplay-promo, copy-editor). Use when the user types /marketplace-authoring, or asks to add a skill or plugin to the marketplace, edit, release or bump a plugin that is a submodule, set up a fresh clone, or sync submodules ("add a new plugin", "update copy-editor", "bump the submodule"). Handles the submodule chores automatically: initialising them, switching off detached HEAD before editing, committing and pushing inside the submodule before bumping the pointer in this repo, marketplace entries and README rows.'
+description: 'Maintain the mkolew/ai skills marketplace, including plugins that live in their own repositories as git submodules (gameplay-promo, copy-editor, microfrontends). Use when the user types /marketplace-authoring, or asks to add a skill or plugin to the marketplace, edit, release or bump a plugin that is a submodule, set up a fresh clone, or sync submodules ("add a new plugin", "update copy-editor", "bump the submodule"). Handles the submodule chores automatically: initialising them, switching off detached HEAD before editing, committing and pushing inside the submodule before bumping the pointer in this repo, marketplace entries and README rows.'
 license: MIT
 ---
 
@@ -29,7 +29,7 @@ The user works only inside this repo. You handle the submodule chores so they ne
 ```bash
 git submodule update --init --recursive
 git config submodule.recurse true   # pull/checkout then keep submodules in step
-pnpm install && pnpm -C skills/copy-editor install && pnpm -C skills/gameplay-promo install   # Prettier + husky hooks in each repo
+pnpm install && git submodule foreach pnpm install   # Prettier + husky hooks in each repo
 # Submodules clone over HTTPS, which can't push without a token: push over SSH instead.
 git submodule foreach 'git remote set-url --push origin "git@github.com:mkolew/$(basename "$sm_path").git"'
 ```

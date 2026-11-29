@@ -8,3 +8,8 @@
 	url = https://github.com/mkolew/copy-editor.git
 	branch = main
 	ignore = dirty
+[submodule "skills/microfrontends"]
+	path = skills/microfrontends
+	url = https://github.com/mkolew/microfrontends.git
+	branch = main
+	ignore = dirty

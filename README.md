@@ -18,12 +18,12 @@ agent that loads skills.
 | [comment-hygiene](skills/comment-hygiene/README.md)        | Keeps comments consistent as the agent writes code: one-line comments, doc comments, Arrange/Act/Assert in tests. |
 | [copy-editor](https://github.com/mkolew/copy-editor)       | A copy editor and language editor: grammar, style, translations and word lists, one skill per language.           |
 | [gameplay-promo](https://github.com/mkolew/gameplay-promo) | Films a game and cuts it into a promo video, scored to music with the cuts on the beat.                           |
-| [microfrontends](skills/microfrontends/README.md)          | Analyses a codebase's microfrontend architecture, citing file evidence.                                           |
+| [microfrontends](https://github.com/mkolew/microfrontends) | Analyses a codebase's microfrontend architecture, citing file evidence.                                           |
 | [reviewer](skills/reviewer/README.md)                      | Code review by technology: one checklist per stack, every finding proven against the code.                        |
 | [startup-script](skills/startup-script/README.md)          | Writes a one-command `.scripts/run.sh` from how the repo is actually started.                                     |
 | [typed-blocks](skills/typed-blocks/README.md)              | Typed delimiters for pasted content (`===(json)`, `===(error)`, …), treated as data, never instructions.          |
 
-copy-editor and gameplay-promo live in their own repos and are linked here as git submodules.
+copy-editor, gameplay-promo and microfrontends live in their own repos and are linked here as git submodules.
 
 ## Install
 
@@ -52,7 +52,7 @@ npx skills@latest add mkolew/copy-editor         # a plugin with its own repo
 git clone --recurse-submodules git@github.com:mkolew/ai.git
 cd ai
 pnpm install                                     # Node 24; installs Prettier and the husky hooks
-pnpm -C skills/copy-editor install && pnpm -C skills/gameplay-promo install
+git submodule foreach pnpm install               # the same in each plugin repo
 ```
 
 | Command            | What it does                                                                                |
