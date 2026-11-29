@@ -1,3 +1,10 @@
 [submodule "skills/gameplay-promo"]
 	path = skills/gameplay-promo
 	url = https://github.com/mkolew/gameplay-promo.git
+	branch = main
+	ignore = dirty
+[submodule "skills/copy-editor"]
+	path = skills/copy-editor
+	url = https://github.com/mkolew/copy-editor.git
+	branch = main
+	ignore = dirty
