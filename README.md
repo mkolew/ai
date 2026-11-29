@@ -104,7 +104,7 @@ claude plugin install typed-blocks@mkolew -s project # shared with the team
 
 **After installing**, Claude invokes each skill automatically from its `description` triggers. To invoke one by hand, use the plugin namespace: `/microfrontends:microfrontends`, `/ai-scaffolding:ai-scaffolding`, `/typed-blocks:typed-blocks`, `/startup-script:startup-script`, `/reviewer:reviewer` (or one checklist, e.g. `/reviewer:reviewer-godot`).
 
-**Updates.** Run `/plugin marketplace update mkolew` to refresh the catalog. Plugins are pinned to the `version` in `marketplace.json`, so a new copy arrives only when that string changes — see [Releasing](#releasing).
+**Updates.** Run `/plugin marketplace update mkolew` to refresh the catalog. Plugins carry no `version`, so Claude Code versions them by commit: every push to `main` is an update — see [Releasing](#releasing).
 
 ### `npx skills add` (any agent)
 
@@ -169,7 +169,6 @@ Every submodule carries a copy of the shared config, so it formats the same way 
    {
      "name": "my-skill",
      "description": "What it does, for the plugin browser",
-     "version": "1.0.0",
      "license": "MIT",
      "author": { "name": "Your Name", "url": "https://github.com/you" },
      "skills": ["./"]
@@ -193,14 +192,14 @@ Every submodule carries a copy of the shared config, so it formats the same way 
    is the skill (root-level `SKILL.md` auto-discovery has been unreliable in
    practice, so this repo declares it explicitly). `pnpm verify` fails
    when a skill has no marketplace entry, when the entry's `source` doesn't
-   match `./skills/<name>`, or when `plugin.json` is missing or lacks
-   `author.name`.
+   match `./skills/<name>`, or when `plugin.json` is missing, lacks
+   `author.name`, or has a `version`.
 
 6. Run `pnpm verify`, then `claude plugin validate .` to check the marketplace catalog itself (schema, duplicate plugin names, source paths).
 
 ## Releasing
 
-Pushing to `main` updates the catalog, but installed plugins are pinned to the `version` string in their `marketplace.json` entry. **Bump `version` on every meaningful skill change**, otherwise existing users keep the copy they already have. Users then pick it up with `/plugin marketplace update mkolew`.
+Every push to `main` is a release. No plugin sets `version`, so Claude Code uses the commit SHA as the version and sees each push as an update; a fixed `version` would pin users to the copy they have until someone bumped it, and `pnpm verify` rejects one. Users pick up changes with `/plugin marketplace update mkolew` (auto-update is off by default for third-party marketplaces).
 
 Names are stable identifiers, so treat them as public API:
 
@@ -222,7 +221,7 @@ Names are stable identifiers, so treat them as public API:
 | [reviewer](skills/reviewer/README.md)                           | `/reviewer`, "review my changes / this PR / this branch"                                                  | Code review by technology: maps each changed file to a checklist (Godot, Unity, shell, Python, Cloudflare Workers, web, data, tooling and CI, docs), runs the repo's own checks, checks readability and comments on every file, proves each finding against the code, and reports real defects ranked by severity. Each checklist is also its own `reviewer-<tech>` skill.                                                                   |
 | [gameplay-promo](https://github.com/mkolew/gameplay-promo)      | `/gameplay-promo`, "make a promo video / trailer for my game"                                             | Films a game that already exists and cuts it into a promo video — a cinematic opener on the main character, real gameplay sampled out of one long played take, and a closing card, scored to music with the cuts on the beat. Lives in its own repo; installable from this marketplace.                                                                                                                                                      |
 | [copy-editor](https://github.com/mkolew/copy-editor)            | `/copy-editor`, "check my text", "proofread this", "is this translation right?"                           | A copy editor and language editor, with one checklist skill per language: grammar, spelling and style, translation and word-list review for meaning, nuance and false friends, and a style sheet for books. Accepts everyday speech and slang; always asks before keeping, removing or replacing an offensive word. Lives in its own repo; installable from this marketplace.                                                                |
-| [marketplace-authoring](skills/marketplace-authoring/README.md) | `/marketplace-authoring`, "add a plugin", "update copy-editor", "bump the submodule"                      | Maintains this marketplace, including the plugins that are git submodules: initialises them, edits off a detached HEAD, pushes inside the submodule before bumping the pointer here, bumps versions, and scaffolds new plugins with their marketplace entry and README row.                                                                                                                                                                  |
+| [marketplace-authoring](skills/marketplace-authoring/README.md) | `/marketplace-authoring`, "add a plugin", "update copy-editor", "bump the submodule"                      | Maintains this marketplace, including the plugins that are git submodules: initialises them, edits off a detached HEAD, pushes inside the submodule before bumping the pointer here, and scaffolds new plugins with their marketplace entry and README row.                                                                                                                                                                                  |
 
 ## License
 

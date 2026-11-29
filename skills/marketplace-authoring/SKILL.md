@@ -1,6 +1,6 @@
 ---
 name: marketplace-authoring
-description: 'Maintain the mkolew/ai skills marketplace, including plugins that live in their own repositories as git submodules (gameplay-promo, copy-editor). Use when the user types /marketplace-authoring, or asks to add a skill or plugin to the marketplace, edit, release or bump a plugin that is a submodule, set up a fresh clone, or sync submodules ("add a new plugin", "update copy-editor", "bump the submodule"). Handles the submodule chores automatically: initialising them, switching off detached HEAD before editing, committing and pushing inside the submodule before bumping the pointer in this repo, version bumps, marketplace entries and README rows.'
+description: 'Maintain the mkolew/ai skills marketplace, including plugins that live in their own repositories as git submodules (gameplay-promo, copy-editor). Use when the user types /marketplace-authoring, or asks to add a skill or plugin to the marketplace, edit, release or bump a plugin that is a submodule, set up a fresh clone, or sync submodules ("add a new plugin", "update copy-editor", "bump the submodule"). Handles the submodule chores automatically: initialising them, switching off detached HEAD before editing, committing and pushing inside the submodule before bumping the pointer in this repo, marketplace entries and README rows.'
 license: MIT
 ---
 
@@ -43,7 +43,7 @@ Check with `git submodule status`. A leading `-` means the submodule isn't initi
 1. Switch the submodule to `main` and pull (rules above).
 2. Make the change inside `skills/<name>/`.
 3. Run its own checks there: `pnpm validate` (format + verify), and `pnpm test` if it has one.
-4. Bump `version` in `skills/<name>/.claude-plugin/plugin.json`, and in `package.json` if present: patch for fixes, minor for new behaviour. Installed users only get the change when the version moves.
+4. Don't set `version` in any `plugin.json` or marketplace entry: Claude Code then versions plugins by commit SHA, so every push reaches installed users. The verify scripts reject a `version`.
 5. Commit and push inside the submodule.
 6. In this repo: `git add skills/<name>`, commit the pointer bump, run `pnpm verify`, push.
 
@@ -61,7 +61,7 @@ Then commit each moved pointer as in step 6.
 
 1. The user creates the empty GitHub repo `mkolew/<name>`. You can't create repos for them.
 2. Scaffold it, following `skills/copy-editor/` or `skills/gameplay-promo/`:
-   - `.claude-plugin/plugin.json`: name, description, version, license, author, homepage, repository, keywords
+   - `.claude-plugin/plugin.json`: name, description, license, author, homepage, repository, keywords (no `version`)
    - `.claude-plugin/marketplace.json`: one entry with `source: "./"`, so the repo installs on its own
    - `skills/<skill>/SKILL.md`: one folder per skill; frontmatter `name` matches the folder
    - `scripts/verify-skill.mjs`, and a `package.json` with the pnpm, Prettier and husky setup of `skills/copy-editor/package.json`
@@ -83,7 +83,7 @@ Follow "Adding a new skill" in `README.md`. `pnpm verify` enforces it:
 - `SKILL.md`, `README.md`, `examples/prompts.md` and `.claude-plugin/plugin.json` with `author.name`
 - a marketplace entry whose `source` is `./skills/<name>`
 
-Bump `version` in `plugin.json` on every meaningful change.
+No `version` in `plugin.json`: every push is a release.
 
 ## Before you finish
 

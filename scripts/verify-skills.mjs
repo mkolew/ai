@@ -117,6 +117,10 @@ if (!existsSync(MARKETPLACE_FILE)) {
           if (!manifest.author?.name) {
             problems.push(`${label}: plugin.json missing "author.name"`);
           }
+          // Without a version Claude Code uses the commit SHA, so every push reaches installed users.
+          if (manifest.version) {
+            problems.push(`${label}: plugin.json has "version" (remove it: it pins installs)`);
+          }
         } catch (err) {
           problems.push(`${label}: plugin.json invalid JSON (${err.message})`);
         }

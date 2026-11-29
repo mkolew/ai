@@ -19,7 +19,7 @@ skill does the submodule chores.
 | Pointer must be bumped after every plugin change | Commits and pushes inside the submodule first, then commits the pointer here |
 | Pointer to an unpushed commit                    | Refuses: checks the submodule isn't ahead of its remote                      |
 | Noisy `git status`                               | `ignore = dirty` in `.gitmodules`                                            |
-| Installed users never see the change             | Bumps `version` in the plugin's `plugin.json`                                |
+| Installed users never see the change             | Keeps `version` out of every manifest, so each commit is a new version       |
 
 It also scaffolds a new external plugin (repo layout, submodule, marketplace entry, README row) and
 walks through adding an in-repo skill.
@@ -28,8 +28,7 @@ walks through adding an in-repo skill.
 
 > update copy-editor: add more words to the Dutch false-friends table
 
-It switches `skills/copy-editor` to `main`, edits it, runs the plugin's `pnpm verify`, bumps the
-version, commits and pushes in the copy-editor repo, then commits
-`chore(copy-editor): bump to <sha>` here.
+It switches `skills/copy-editor` to `main`, edits it, runs the plugin's `pnpm validate`, commits and
+pushes in the copy-editor repo, then commits `chore(copy-editor): bump to <sha>` here.
 
 More prompts: [examples/prompts.md](examples/prompts.md).
