@@ -9,12 +9,5 @@
   "homepage": "https://github.com/mkolew/ai/blob/main/skills/startup-script/README.md",
   "repository": "https://github.com/mkolew/ai",
   "skills": ["./"],
-  "keywords": [
-    "startup",
-    "run-script",
-    "local-development",
-    "onboarding",
-    "dev-environment",
-    "bootstrap"
-  ]
+  "keywords": ["startup", "run-script", "local-development", "onboarding", "dev-environment", "bootstrap"]
 }

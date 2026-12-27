@@ -21,9 +21,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSkills, parseFrontmatter, SKILLS_DIR } from './lib.mjs';
 
-const MARKETPLACE_FILE = fileURLToPath(
-  new URL('../.claude-plugin/marketplace.json', import.meta.url)
-);
+const MARKETPLACE_FILE = fileURLToPath(new URL('../.claude-plugin/marketplace.json', import.meta.url));
 
 const problems = [];
 const skills = loadSkills();
@@ -40,29 +38,21 @@ for (const skill of skills) {
     problems.push(`${where}/SKILL.md: missing frontmatter block`);
     continue;
   }
-  for (const key of skill.blockKeys)
-    problems.push(`${where}/SKILL.md: "${key}" uses a block value (> or |); write it on one line`);
+  for (const key of skill.blockKeys) problems.push(`${where}/SKILL.md: "${key}" uses a block value (> or |); write it on one line`);
   if (!skill.fields.name) problems.push(`${where}/SKILL.md: missing "name" in frontmatter`);
   else if (skill.fields.name !== skill.dir) {
-    problems.push(
-      `${where}/SKILL.md: name "${skill.fields.name}" does not match directory "${skill.dir}"`
-    );
+    problems.push(`${where}/SKILL.md: name "${skill.fields.name}" does not match directory "${skill.dir}"`);
   }
-  if (!skill.fields.description)
-    problems.push(`${where}/SKILL.md: missing "description" in frontmatter`);
+  if (!skill.fields.description) problems.push(`${where}/SKILL.md: missing "description" in frontmatter`);
   else if (skill.fields.description.length > 1024) {
-    problems.push(
-      `${where}/SKILL.md: description exceeds 1024 characters (${skill.fields.description.length})`
-    );
+    problems.push(`${where}/SKILL.md: description exceeds 1024 characters (${skill.fields.description.length})`);
   }
   if (skill.body.trim().length < 100) problems.push(`${where}/SKILL.md: body looks empty`);
   if (!existsSync(join(SKILLS_DIR, skill.dir, 'README.md'))) {
     problems.push(`${where}: missing README.md (every skill must document itself for humans)`);
   }
   if (!existsSync(join(SKILLS_DIR, skill.dir, 'examples', 'prompts.md'))) {
-    problems.push(
-      `${where}: missing examples/prompts.md (every skill must ship copy-paste prompts)`
-    );
+    problems.push(`${where}: missing examples/prompts.md (every skill must ship copy-paste prompts)`);
   }
 }
 
@@ -78,8 +68,7 @@ if (!existsSync(MARKETPLACE_FILE)) {
   }
   if (marketplace) {
     if (!marketplace.name) problems.push('.claude-plugin/marketplace.json: missing "name"');
-    if (!marketplace.owner?.name)
-      problems.push('.claude-plugin/marketplace.json: missing "owner.name"');
+    if (!marketplace.owner?.name) problems.push('.claude-plugin/marketplace.json: missing "owner.name"');
 
     const entries = Array.isArray(marketplace.plugins) ? marketplace.plugins : [];
     if (entries.length === 0) problems.push('.claude-plugin/marketplace.json: "plugins" is empty');
@@ -99,9 +88,7 @@ if (!existsSync(MARKETPLACE_FILE)) {
 
       const expected = `./skills/${entry.name}`;
       if (entry.source !== expected) {
-        problems.push(
-          `${label}: "source" must be "${expected}" (each plugin needs its own source directory)`
-        );
+        problems.push(`${label}: "source" must be "${expected}" (each plugin needs its own source directory)`);
         continue;
       }
       const dir = entry.name;
@@ -142,15 +129,9 @@ if (!existsSync(MARKETPLACE_FILE)) {
         }
         const { fields, body, blockKeys } = parseFrontmatter(readFileSync(file, 'utf8'));
         const name = sub.split('/').pop();
-        for (const key of blockKeys)
-          problems.push(
-            `${where}/SKILL.md: "${key}" uses a block value (> or |); write it on one line`
-          );
+        for (const key of blockKeys) problems.push(`${where}/SKILL.md: "${key}" uses a block value (> or |); write it on one line`);
         if (!fields) problems.push(`${where}/SKILL.md: missing frontmatter block`);
-        else if (fields.name !== name)
-          problems.push(
-            `${where}/SKILL.md: name "${fields.name}" does not match directory "${name}"`
-          );
+        else if (fields.name !== name) problems.push(`${where}/SKILL.md: name "${fields.name}" does not match directory "${name}"`);
         else if (!fields.description || fields.description.length > 1024)
           problems.push(`${where}/SKILL.md: description missing or over 1024 characters`);
         if (body.trim().length < 100) problems.push(`${where}/SKILL.md: body looks empty`);

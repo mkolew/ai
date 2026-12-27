@@ -13,14 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { submodules } from '../lib.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-export const SHARED = [
-  '.prettierrc',
-  '.gitattributes',
-  '.nvmrc',
-  'pnpm-workspace.yaml',
-  '.husky/pre-commit',
-  '.husky/pre-push',
-];
+export const SHARED = ['.prettierrc', '.gitattributes', '.nvmrc', 'pnpm-workspace.yaml', '.husky/pre-commit', '.husky/pre-push'];
 
 const check = process.argv.includes('--check');
 const problems = [];
@@ -30,8 +23,7 @@ const ignored = readFileSync(join(ROOT, '.prettierignore'), 'utf8')
 
 for (const name of submodules()) {
   const dir = join(ROOT, 'skills', name);
-  if (!ignored.includes(`skills/${name}`))
-    problems.push(`.prettierignore: add "skills/${name}" (it formats itself)`);
+  if (!ignored.includes(`skills/${name}`)) problems.push(`.prettierignore: add "skills/${name}" (it formats itself)`);
   // An uninitialised submodule is an empty folder: nothing to compare against.
   if (!existsSync(join(dir, '.git'))) {
     problems.push(`skills/${name}: not checked out (git submodule update --init)`);
@@ -57,6 +49,4 @@ if (problems.length > 0) {
   if (check) console.error('Run pnpm format:sync, then commit inside each submodule.');
   process.exit(1);
 }
-console.log(
-  `Shared config ${check ? 'in sync' : 'synced'}: ${SHARED.length} files × ${submodules().size} submodules.`
-);
+console.log(`Shared config ${check ? 'in sync' : 'synced'}: ${SHARED.length} files × ${submodules().size} submodules.`);
